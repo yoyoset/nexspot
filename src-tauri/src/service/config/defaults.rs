@@ -17,6 +17,7 @@ impl Default for AppConfig {
             ocr_language: "auto".to_string(),
             ocr_engine: "winrt".to_string(),
             ocr_paddle_language: "chinese".to_string(),
+            ai: super::types::AiConfig::default(),
             workflows: super::types::default_workflows(),
             theme: "system".to_string(),
             accent_color: "#7a6ff2".to_string(), // Studio periwinkle

@@ -78,7 +78,13 @@ impl ConfigState {
     }
 
     pub fn save(&self) {
-        let _ = io::save(&self.config_path, &self.config);
+        if let Err(e) = io::save(&self.config_path, &self.config) {
+            log::error!(
+                "[Config] Failed to persist config to {}: {}",
+                self.config_path.display(),
+                e
+            );
+        }
     }
 
     pub fn update_shortcut(&mut self, id: &str, new_keys: &str) -> Result<(), ConfigError> {

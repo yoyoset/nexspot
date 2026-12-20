@@ -79,6 +79,33 @@ pub enum CaptureAction {
     },
 }
 
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
+#[serde(default)]
+pub struct AiConfig {
+    /// OpenAI 兼容推理端点 Base URL（默认预填 OpenCode Go 订阅网关）
+    pub base_url: String,
+    /// API Key（仅存本机 %APPDATA% 配置，日志中严禁明文输出）
+    pub api_key: String,
+    /// 多模态视觉模型 ID（默认预填 OpenCode Go 原生识图模型 deepseek-v4.1-flash）
+    pub model: String,
+    /// 截图原位翻译的目标语言
+    pub target_lang: String,
+    /// 识图问答附加的系统提示词（可选，如游戏攻略/装备评估偏好）
+    pub system_prompt: String,
+}
+
+impl Default for AiConfig {
+    fn default() -> Self {
+        Self {
+            base_url: "https://opencode.ai/inference/go/openai/v1".to_string(),
+            api_key: String::new(),
+            model: "deepseek-v4.1-flash".to_string(),
+            target_lang: "简体中文".to_string(),
+            system_prompt: String::new(),
+        }
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 #[serde(default)]
 pub struct AppConfig {
@@ -111,6 +138,10 @@ pub struct AppConfig {
     /// PaddleOCR 识别语言（组件 models/config_*.txt 的后缀名，如 chinese/en/japan）
     #[serde(default = "default_paddle_language")]
     pub ocr_paddle_language: String,
+
+    /// AI 识图翻译与问答配置（OpenAI 兼容多模态端点）
+    #[serde(default)]
+    pub ai: AiConfig,
 
     // Appearance Configuration
     #[serde(default = "default_theme")]

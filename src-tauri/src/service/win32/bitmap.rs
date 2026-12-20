@@ -91,13 +91,7 @@ pub fn save_bitmap_to_file(
                 .unwrap(),
             )?;
         } else {
-            // Manual swap BGRA -> RGBA
-            for chunk in pixels.chunks_exact_mut(4) {
-                let b = chunk[0];
-                let r = chunk[2];
-                chunk[0] = r;
-                chunk[2] = b;
-            }
+            bgra_to_opaque_rgba(&mut pixels);
 
             image::save_buffer(
                 path,
@@ -190,13 +184,7 @@ pub fn bitmap_to_bytes(
                 .unwrap(),
             )?;
         } else {
-            // Manual swap BGRA -> RGBA
-            for chunk in pixels.chunks_exact_mut(4) {
-                let b = chunk[0];
-                let r = chunk[2];
-                chunk[0] = r;
-                chunk[2] = b;
-            }
+            bgra_to_opaque_rgba(&mut pixels);
 
             image::write_buffer_with_format(
                 &mut buffer,
@@ -252,15 +240,30 @@ pub fn bitmap_to_rgba_image(
         );
         windows::Win32::Graphics::Gdi::ReleaseDC(None, hdc);
 
-        // Swap BGRA to RGBA
-        for chunk in pixels.chunks_exact_mut(4) {
-            let b = chunk[0];
-            let r = chunk[2];
-            chunk[0] = r;
-            chunk[2] = b;
-        }
+        bgra_to_opaque_rgba(&mut pixels);
 
         image::RgbaImage::from_raw(width as u32, height as u32, pixels)
             .ok_or_else(|| anyhow::anyhow!("Failed to create RgbaImage from raw pixels"))
+    }
+}
+
+/// GDI `GetDIBits` (`BI_RGB` 32-bit) 返回的第四字节 alpha 恒为 0，
+/// 转换为 RGBA8 时必须同时强制 alpha=255，否则导出 PNG / DataURL 会变成全透明图。
+pub(crate) fn bgra_to_opaque_rgba(pixels: &mut [u8]) {
+    for chunk in pixels.chunks_exact_mut(4) {
+        chunk.swap(0, 2);
+        chunk[3] = 255;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::bgra_to_opaque_rgba;
+
+    #[test]
+    fn bgra_to_opaque_rgba_swaps_channels_and_forces_full_alpha() {
+        let mut raw = vec![10u8, 20, 30, 0, 100, 150, 200, 12];
+        bgra_to_opaque_rgba(&mut raw);
+        assert_eq!(raw, vec![30, 20, 10, 255, 200, 150, 100, 255]);
     }
 }
