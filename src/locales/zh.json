@@ -6,7 +6,8 @@
             "general": "常规设置",
             "engine": "核心日志",
             "aesthetics": "外观",
-            "donate": "赞助 Token"
+            "donate": "赞助 Token",
+            "ai": "AI 服务"
         },
         "performance": {
             "title": "导出",
@@ -143,6 +144,27 @@
                 "cyber_sky": "CYBER_SKY",
                 "tiffany_code": "TIFFANY_CODE"
             }
+        },
+        "ai": {
+            "banner_title": "多模态识图翻译与问答（OpenAI 兼容接口）",
+            "banner_desc": "默认预填 OpenCode Go 订阅网关与 DeepSeek V4.1 Flash 视觉模型；填入 API Key 即可在截图工具栏使用原位贴字翻译与 AI 问答，也兼容任意 OpenAI Chat Completions 接口。",
+            "reset_opencode": "恢复 OpenCode 默认",
+            "section_endpoint": "模型与接入配置",
+            "base_url": "API Base URL",
+            "base_url_desc": "OpenAI 兼容推理地址（自动补全 /chat/completions）",
+            "api_key": "API Key",
+            "api_key_desc": "仅保存在本机配置目录，不会上传或写入日志",
+            "show_key": "显示密钥",
+            "hide_key": "隐藏密钥",
+            "model": "视觉模型 ID",
+            "model_desc": "需选用支持图片输入的视觉/多模态模型",
+            "target_lang": "原位翻译目标语言",
+            "target_lang_desc": "点击截图工具栏「翻译」时输出的语言",
+            "system_prompt": "问答附加提示词",
+            "system_prompt_desc": "可选，为「问 AI」设定长期偏好（如游戏流派或装备评估视角）",
+            "system_prompt_placeholder": "例如：我主要玩刷宝 ARPG，回答时优先评估词条强度、暴击收益与毕业价值",
+            "test_btn": "保存并测试连接",
+            "testing": "正在连接..."
         }
     },
     "notifications": {
@@ -217,7 +239,10 @@
         "type": {
             "ocr": "OCR 文字识别",
             "scrolling": "滚动截图拼接",
-            "capture": "常规截图"
+            "capture": "常规截图",
+            "screenshot": "常规截图",
+            "translate": "原位贴字翻译",
+            "ai_ask": "AI 识图问答"
         },
         "view_list": "列表",
         "view_grid": "缩略图",
@@ -404,7 +429,9 @@
             "copy": "复制",
             "cancel": "退出捕捉",
             "ocr": "OCR 文字识别",
-            "scrolling": "自动滚动截图：隐藏覆盖层，滚动选区下方内容，拼接后自动停止"
+            "scrolling": "自动滚动截图：隐藏覆盖层，滚动选区下方内容，拼接后自动停止",
+            "translate": "原位贴字翻译",
+            "ai_ask": "问 AI（识图问答）"
         },
         "engine": {
             "switching_to_advanced": "正在切换至高级引擎...",
@@ -426,7 +453,9 @@
             "macro_error_title": "快捷指令错误",
             "macro_error_body": "快捷指令 '{id}' 在当前视图中不可用。",
             "ocr_failed_title": "OCR 识别失败",
-            "scrolling_failed_title": "滚动截图失败"
+            "scrolling_failed_title": "滚动截图失败",
+            "translate_failed_title": "截图翻译失败",
+            "ai_failed_title": "AI 识图失败"
         },
         "property": {
             "size_small": "小",
@@ -444,5 +473,29 @@
         "cancel": "取消",
         "save": "保存",
         "select": "浏览"
+    },
+    "ai_translate": {
+        "title": "原位贴字翻译",
+        "translating": "正在识别并翻译...",
+        "peek_original": "看原图",
+        "show_translated": "看译文",
+        "toggle_original": "切换查看英文原图与原位译文",
+        "ask_ai": "问 AI",
+        "copy_all": "复制译文",
+        "click_to_copy": "点击复制该条译文",
+        "missing_key_title": "尚未配置 AI API Key",
+        "missing_key_desc": "请在「设置 → AI 服务」中填入 OpenCode Go 或兼容接口的 API Key 后即可使用。",
+        "no_text_title": "未检出可翻译文本",
+        "error_title": "识别翻译失败",
+        "open_settings": "前往 AI 设置"
+    },
+    "ai_ask": {
+        "title": "AI 识图问答",
+        "empty_hint": "已附带上方截图，直接输入问题或点选快捷指令：",
+        "preset_gear": "这个装备/词条怎么样？值得留吗？",
+        "preset_translate_explain": "翻译图中全部文字并解释关键信息",
+        "preset_advice": "结合画面内容给出操作或选择建议",
+        "thinking": "AI 正在看图思考...",
+        "input_placeholder": "附一段话问 AI，例如：这个装备怎么样？（Enter 发送）"
     }
 }

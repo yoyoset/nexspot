@@ -155,6 +155,44 @@ pub fn draw_tool_icon(scene: &mut vello::Scene, btn: &ToolbarButton, is_active: 
                 &lines,
             );
         }
+        // 原位翻译（lucide languages：左上“文”字骨架 + 右下“A”字骨架）
+        ToolType::Translate => {
+            let mut path = BezPath::new();
+            // 左上横与短竖 + 撇捺
+            path.move_to((-6.5, -3.8));
+            path.line_to((0.5, -3.8));
+            path.move_to((-3.0, -6.2));
+            path.line_to((-3.0, -3.8));
+            path.move_to((-1.2, -3.8));
+            path.quad_to((-2.2, 0.2), (-6.0, 2.2));
+            path.move_to((-4.6, -1.6));
+            path.quad_to((-2.8, 0.6), (-0.4, 2.0));
+            // 右下 A 字
+            path.move_to((0.6, 6.2));
+            path.line_to((3.4, -0.6));
+            path.line_to((6.2, 6.2));
+            path.move_to((1.6, 4.0));
+            path.line_to((5.2, 4.0));
+            scene.stroke(&stroke, xf, &brush, None, &path);
+        }
+        // AI 识图问答（lucide sparkles：四角主星 + 右上微星）
+        ToolType::AiAsk => {
+            let mut star = BezPath::new();
+            star.move_to((-1.2, -6.2));
+            star.quad_to((-1.2, -1.2), (-6.2, -1.2));
+            star.quad_to((-1.2, -1.2), (-1.2, 3.8));
+            star.quad_to((-1.2, -1.2), (3.8, -1.2));
+            star.quad_to((-1.2, -1.2), (-1.2, -6.2));
+            star.close_path();
+            scene.stroke(&stroke, xf, &brush, None, &star);
+
+            let mut mini = BezPath::new();
+            mini.move_to((4.6, 1.8));
+            mini.line_to((4.6, 6.2));
+            mini.move_to((2.4, 4.0));
+            mini.line_to((6.8, 4.0));
+            scene.stroke(&stroke, xf, &brush, None, &mini);
+        }
         // 滚动长截图（顶部面板 + 向下箭头）
         ToolType::Scrolling => {
             let panel = RoundedRect::new(-6.0, -6.5, 6.0, -1.5, 1.2);

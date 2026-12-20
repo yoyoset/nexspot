@@ -6,7 +6,8 @@
             "general": "General Settings",
             "engine": "Kernel Logs",
             "aesthetics": "Appearance",
-            "donate": "Sponsor Tokens"
+            "donate": "Sponsor Tokens",
+            "ai": "AI Vision"
         },
         "performance": {
             "title": "Export",
@@ -143,6 +144,27 @@
                 "cyber_sky": "CYBER_SKY",
                 "tiffany_code": "TIFFANY_CODE"
             }
+        },
+        "ai": {
+            "banner_title": "Multimodal Screenshot Translation & Q&A (OpenAI-Compatible)",
+            "banner_desc": "Pre-configured for OpenCode Go with DeepSeek V4.1 Flash vision. Enter your API Key to enable in-place image translation and Ask AI on the capture toolbar, or use any OpenAI-compatible endpoint.",
+            "reset_opencode": "Reset OpenCode Default",
+            "section_endpoint": "Endpoint & Model",
+            "base_url": "API Base URL",
+            "base_url_desc": "OpenAI-compatible base URL (/chat/completions appended automatically)",
+            "api_key": "API Key",
+            "api_key_desc": "Stored locally in your user AppData folder; never logged",
+            "show_key": "Show key",
+            "hide_key": "Hide key",
+            "model": "Vision Model ID",
+            "model_desc": "Must support image/multimodal input",
+            "target_lang": "Translation Target Language",
+            "target_lang_desc": "Target language for in-place screenshot translation",
+            "system_prompt": "Custom System Prompt",
+            "system_prompt_desc": "Optional persona or preference for Ask AI (e.g. RPG gear evaluation)",
+            "system_prompt_placeholder": "e.g. Evaluate RPG item affixes, build synergy, and endgame value concisely",
+            "test_btn": "Save & Test Connection",
+            "testing": "Testing..."
         }
     },
     "notifications": {
@@ -217,7 +239,10 @@
         "type": {
             "ocr": "OCR Text Recognition",
             "scrolling": "Scrolling Capture Stitching",
-            "capture": "Regular Capture"
+            "capture": "Regular Capture",
+            "screenshot": "Screenshot",
+            "translate": "In-Place Translation",
+            "ai_ask": "Ask AI Vision"
         },
         "view_list": "List",
         "view_grid": "Thumbnails",
@@ -404,7 +429,9 @@
             "copy": "Copy",
             "cancel": "Exit Capture",
             "ocr": "OCR Text Scan",
-            "scrolling": "Auto scrolling capture: hide overlay, scroll the content under the selected area, stitch, then stop automatically"
+            "scrolling": "Auto scrolling capture: hide overlay, scroll the content under the selected area, stitch, then stop automatically",
+            "translate": "In-Place Translate",
+            "ai_ask": "Ask AI Vision"
         },
         "engine": {
             "switching_to_advanced": "Switching to Advanced Engine...",
@@ -426,7 +453,9 @@
             "macro_error_title": "Shortcut Error",
             "macro_error_body": "Shortcut '{id}' not found in current view.",
             "ocr_failed_title": "OCR Failed",
-            "scrolling_failed_title": "Scrolling Capture Failed"
+            "scrolling_failed_title": "Scrolling Capture Failed",
+            "translate_failed_title": "Translation Failed",
+            "ai_failed_title": "AI Vision Failed"
         },
         "property": {
             "size_small": "Small",
@@ -444,5 +473,29 @@
         "cancel": "Cancel",
         "save": "Save",
         "select": "Browse"
+    },
+    "ai_translate": {
+        "title": "In-Place Translation",
+        "translating": "Recognizing & translating...",
+        "peek_original": "Original",
+        "show_translated": "Translated",
+        "toggle_original": "Toggle between original screenshot and translated overlay",
+        "ask_ai": "Ask AI",
+        "copy_all": "Copy All",
+        "click_to_copy": "Click to copy this translation",
+        "missing_key_title": "AI API Key Not Configured",
+        "missing_key_desc": "Open Settings -> AI Vision and enter your OpenCode Go or OpenAI-compatible API Key.",
+        "no_text_title": "No Translatable Text Found",
+        "error_title": "Translation Failed",
+        "open_settings": "Open AI Settings"
+    },
+    "ai_ask": {
+        "title": "Ask AI Vision",
+        "empty_hint": "Screenshot attached. Type your question or pick a quick prompt:",
+        "preset_gear": "How good is this item/gear? Is it worth keeping?",
+        "preset_translate_explain": "Translate all text in the image and explain key points",
+        "preset_advice": "Give actionable advice based on this screen",
+        "thinking": "AI is analyzing the image...",
+        "input_placeholder": "Ask about this screenshot... (Enter to send)"
     }
 }

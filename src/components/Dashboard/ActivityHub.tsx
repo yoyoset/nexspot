@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Camera, FileText, Scroll, Folder, ExternalLink, Activity as ActivityIcon, LayoutList, LayoutGrid } from 'lucide-react';
+import { Camera, FileText, Scroll, Folder, ExternalLink, Activity as ActivityIcon, LayoutList, LayoutGrid, Languages, Sparkles } from 'lucide-react';
 import { convertFileSrc } from '@tauri-apps/api/core';
 import { useTranslation } from 'react-i18next';
 import { useAppStore, Workflow, ActivityEntry } from '../../store/useAppStore';
@@ -8,6 +8,8 @@ import { useConfig } from '../../hooks/useConfig';
 
 const TYPE_META: Record<string, { color: string; Icon: React.ComponentType<{ className?: string }> }> = {
     ocr: { color: '#22d3ee', Icon: FileText },
+    translate: { color: '#38bdf8', Icon: Languages },
+    ai_ask: { color: '#a78bfa', Icon: Sparkles },
     scrolling: { color: '#f59e0b', Icon: Scroll },
 };
 const typeMeta = (type: string) => TYPE_META[type.toLowerCase()] || { color: 'var(--accent)', Icon: Camera };
@@ -126,26 +128,28 @@ const ActivityHub: React.FC = () => {
                             <div className="grid grid-cols-2 gap-3">
                                 {activity.map((entry: ActivityEntry) => {
                                     const { color, Icon } = typeMeta(entry.activity_type);
-                                    const path = entry.file_path || entry.metadata || '';
+                                    const filePath = entry.file_path || '';
+                                    const summary = filePath || entry.metadata || '';
                                     return (
                                         <motion.button
                                             key={entry.id}
                                             initial={{ y: 7 }}
                                             animate={{ y: 0 }}
                                             transition={{ duration: 0.18 }}
-                                            onClick={() => path && openFolder(dirOf(path))}
-                                            title={path}
-                                            className="group flex flex-col rounded-panel bg-bg-2 border border-line hover:border-line-2 transition-colors overflow-hidden text-left"
+                                            onClick={() => filePath && openFolder(dirOf(filePath))}
+                                            disabled={!filePath}
+                                            title={summary}
+                                            className="group flex flex-col rounded-panel bg-bg-2 border border-line hover:border-line-2 transition-colors overflow-hidden text-left disabled:cursor-default"
                                         >
                                             <div className="relative w-full aspect-video bg-bg-0 overflow-hidden">
-                                                <Thumb path={path} color={color} Icon={Icon} className="w-full h-full object-cover" />
+                                                <Thumb path={filePath} color={color} Icon={Icon} className="w-full h-full object-cover" />
                                                 <span className="absolute top-1.5 right-1.5 mono text-[9.5px] text-faint bg-bg-0/80 backdrop-blur px-1.5 py-0.5 rounded">
                                                     {new Date(entry.timestamp * 1000).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit' })}
                                                 </span>
                                             </div>
                                             <div className="px-2.5 py-2 min-w-0">
                                                 <div className="text-[12px] font-semibold text-ink truncate">{typeLabel(entry.activity_type)}</div>
-                                                {path && <div className="mono text-[10px] text-muted truncate">{baseName(path)}</div>}
+                                                {summary && <div className="mono text-[10px] text-muted truncate">{filePath ? baseName(filePath) : summary}</div>}
                                             </div>
                                         </motion.button>
                                     );
@@ -156,7 +160,8 @@ const ActivityHub: React.FC = () => {
                         <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar flex flex-col gap-2 pr-1">
                             {activity.map((entry: ActivityEntry) => {
                                 const { color, Icon } = typeMeta(entry.activity_type);
-                                const path = entry.file_path || entry.metadata || '';
+                                const filePath = entry.file_path || '';
+                                const summary = filePath || entry.metadata || '';
                                 return (
                                     <motion.div
                                         key={entry.id}
@@ -165,17 +170,17 @@ const ActivityHub: React.FC = () => {
                                         transition={{ duration: 0.18 }}
                                         className="group flex items-center gap-3 px-3 py-2.5 rounded-panel bg-bg-2 border border-line hover:border-line-2 transition-colors"
                                     >
-                                        <Thumb path={path} color={color} Icon={Icon} className="w-[44px] h-[34px] shrink-0 rounded-[7px] object-cover border border-line" />
+                                        <Thumb path={filePath} color={color} Icon={Icon} className="w-[44px] h-[34px] shrink-0 rounded-[7px] object-cover border border-line" />
                                         <div className="flex flex-col min-w-0 flex-1">
                                             <span className="text-[12.5px] font-semibold text-ink truncate">{typeLabel(entry.activity_type)}</span>
-                                            {path && <span className="mono text-[10.5px] text-muted truncate">{path}</span>}
+                                            {summary && <span className="mono text-[10.5px] text-muted truncate">{summary}</span>}
                                         </div>
                                         <span className="mono text-[10.5px] text-faint shrink-0">
                                             {new Date(entry.timestamp * 1000).toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' })}
                                         </span>
-                                        {path && (
+                                        {filePath && (
                                             <button
-                                                onClick={() => openFolder(dirOf(path))}
+                                                onClick={() => openFolder(dirOf(filePath))}
                                                 title={t('activity.open')}
                                                 className="w-[30px] h-[30px] shrink-0 flex items-center justify-center rounded-btn text-muted hover:text-ink hover:bg-bg-3 transition-colors opacity-0 group-hover:opacity-100"
                                             >

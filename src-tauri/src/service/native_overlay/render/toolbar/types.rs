@@ -17,7 +17,9 @@ pub enum ToolType {
     Copy,      // \u{ECD5}
     Cancel,    // \u{EB99}
     More,      // \u{EF77}
-    Ocr,       // \u{F327}
+    Ocr,       // \u{F0BD}
+    Translate, // \u{F226}
+    AiAsk,     // \u{F569}
     Scrolling, // \u{EEA9}
 }
 

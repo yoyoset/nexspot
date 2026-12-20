@@ -14,7 +14,12 @@ pub fn draw_button_icon(scene: &mut vello::Scene, btn: &ToolbarButton, is_active
             // Text is small enough to stay here or move to tools
             tools::draw_tool_icon(scene, btn, is_active);
         }
-        ToolType::Mosaic | ToolType::Number | ToolType::Ocr | ToolType::Scrolling => {
+        ToolType::Mosaic
+        | ToolType::Number
+        | ToolType::Ocr
+        | ToolType::Translate
+        | ToolType::AiAsk
+        | ToolType::Scrolling => {
             tools::draw_tool_icon(scene, btn, is_active);
         }
         ToolType::Undo

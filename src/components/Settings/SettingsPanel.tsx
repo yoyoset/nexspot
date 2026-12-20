@@ -1,11 +1,12 @@
 import React, { useEffect } from "react";
 import { translateError } from "../../utils/error";
-import { SlidersHorizontal, Workflow as WorkflowIcon, Cpu, Palette, Heart } from "lucide-react";
+import { SlidersHorizontal, Workflow as WorkflowIcon, Cpu, Palette, Heart, Sparkles } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
 import { useConfig } from "../../hooks/useConfig";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "../../store/useAppStore";
 import GeneralTab from "./tabs/GeneralTab";
+import AiTab from "./tabs/AiTab";
 import AdvancedTab from "./tabs/AdvancedTab";
 import StyleTab from "./tabs/StyleTab";
 import WorkflowsTab from "./tabs/WorkflowsTab";
@@ -29,6 +30,7 @@ const SettingsPanel: React.FC = () => {
 
     const tabs = [
         { id: "general", icon: SlidersHorizontal, label: t('settings.tabs.general') },
+        { id: "ai", icon: Sparkles, label: t('settings.tabs.ai') },
         { id: "workflows", icon: WorkflowIcon, label: t('workflows.title') },
         { id: "advanced", icon: Cpu, label: t('settings.advanced.title') },
         { id: "style", icon: Palette, label: t('settings.tabs.aesthetics') },
@@ -62,6 +64,13 @@ const SettingsPanel: React.FC = () => {
                                 config={config}
                                 selectSavePath={selectSavePath}
                                 setFontFamily={setFontFamily}
+                                fetchConfig={fetchConfig}
+                            />
+                        )}
+
+                        {activeTab === "ai" && (
+                            <AiTab
+                                config={config}
                                 fetchConfig={fetchConfig}
                             />
                         )}

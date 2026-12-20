@@ -34,6 +34,14 @@ export interface Workflow {
 
 export type AestheticStyle = 'Default' | 'Neon' | 'PaperCut' | 'Sketch' | 'Glass';
 
+export interface AiConfig {
+    base_url: string;
+    api_key: string;
+    model: string;
+    target_lang: string;
+    system_prompt: string;
+}
+
 export interface AppConfig {
     workflows: Workflow[];
     save_path: string;
@@ -47,16 +55,20 @@ export interface AppConfig {
     snapshot_height: number;
     selection_engine: string;
     snapshot_engine: string;
+    ocr_language: string;
+    ocr_engine: string;
+    ocr_paddle_language: string;
+    ai: AiConfig;
 
     // Appearance
     theme: string;
     accent_color: string;
 
-
     // Performance & Quality
     jpg_quality: number;
     concurrency: number;
     default_export_format: string;
+    quick_save: boolean;
     registration_errors: string[];
 }
 

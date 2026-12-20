@@ -161,6 +161,40 @@ impl CommandExecutor {
                     }
                 });
             }
+            ToolType::Translate => {
+                let app = manager.app.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = crate::service::ai::execute_translate(app.clone()).await {
+                        log::error!("[Toolbar] Translate failed: {}", e);
+                        notify_error(
+                            &app,
+                            &crate::service::l10n::t(
+                                &app,
+                                "backend.notification.translate_failed_title",
+                                "Translate Failed",
+                            ),
+                            &e,
+                        );
+                    }
+                });
+            }
+            ToolType::AiAsk => {
+                let app = manager.app.clone();
+                tauri::async_runtime::spawn(async move {
+                    if let Err(e) = crate::service::ai::execute_ai_ask(app.clone()).await {
+                        log::error!("[Toolbar] Ask AI failed: {}", e);
+                        notify_error(
+                            &app,
+                            &crate::service::l10n::t(
+                                &app,
+                                "backend.notification.ai_failed_title",
+                                "AI Vision Failed",
+                            ),
+                            &e,
+                        );
+                    }
+                });
+            }
             ToolType::Scrolling => {
                 // 切换语义：未在滚动 → 开始会话；滚动中 → 结束并弹出预览窗
                 let is_scrolling = manager

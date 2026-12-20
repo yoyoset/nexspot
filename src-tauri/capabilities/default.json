@@ -6,7 +6,9 @@
     "main",
     "pin-*",
     "ocr-result",
-    "scrolling-preview"
+    "scrolling-preview",
+    "ai-translate",
+    "ai-ask"
   ],
   "permissions": [
     "core:default",

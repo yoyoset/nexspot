@@ -48,6 +48,18 @@ pub fn rebuild_for_mode(
                     "Mosaic",
                 ), // grid-line ≈ grid-3x3
                 (ToolType::Ocr, "\u{F0BD}", "backend.tool.ocr", "OCR"),       // scan-line
+                (
+                    ToolType::Translate,
+                    "\u{F226}",
+                    "backend.tool.translate",
+                    "Translate",
+                ), // translate-2（经 remixicon.ttf cmap 校验）
+                (
+                    ToolType::AiAsk,
+                    "\u{F569}",
+                    "backend.tool.ai_ask",
+                    "Ask AI",
+                ), // chat-ai-line（经 remixicon.ttf cmap 校验）
                 // 滚动长截图（ToolType::Scrolling, \u{F4AF}）在 v0.3.0 公开版里不开入口：
                 // 实机全流程还没验完（不同浏览器/列表控件的滚轮响应差异），
                 // 代码保留在 scrolling.rs / stitch.rs，验完把这一项加回列表即可。

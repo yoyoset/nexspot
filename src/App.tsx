@@ -17,6 +17,8 @@ import { useConfig } from "./hooks/useConfig";
 const ActivityHub = React.lazy(() => import("./components/Dashboard/ActivityHub"));
 const Dashboard = React.lazy(() => import("./components/Dashboard/Dashboard"));
 const OCRResultWindow = React.lazy(() => import("./components/Overlay/OCRResultWindow"));
+const TranslateOverlayWindow = React.lazy(() => import("./components/Overlay/TranslateOverlayWindow"));
+const AiAskWindow = React.lazy(() => import("./components/Overlay/AiAskWindow"));
 const PinCollectionWindow = React.lazy(() => import("./components/Pin/PinCollectionWindow"));
 const ScrollingPreview = React.lazy(() => import("./components/Overlay/ScrollingPreview"));
 const SettingsPanel = React.lazy(() => import("./components/Settings/SettingsPanel"));
@@ -44,7 +46,18 @@ function App() {
 
     useEffect(() => {
         invoke<boolean>('is_pin_always_on_top').then(setIsAlwaysOnTop).catch(() => { });
-    }, []);
+        let unlistenAiNav: (() => void) | undefined;
+        (async () => {
+            const { listen } = await import("@tauri-apps/api/event");
+            unlistenAiNav = await listen("nav://open-ai-settings", () => {
+                setSettingsNavigation("ai");
+                setActiveTab("settings");
+            });
+        })();
+        return () => {
+            if (unlistenAiNav) unlistenAiNav();
+        };
+    }, [setSettingsNavigation]);
 
     const toggleAlwaysOnTop = async () => {
         try {
@@ -125,6 +138,8 @@ function App() {
     const isPinCollection = window.location.hash.includes("pin-collection");
     const isScrollingPreview = window.location.hash.includes("scrolling-preview");
     const isOcrResult = window.location.hash.includes("ocr-result");
+    const isAiTranslate = window.location.hash.includes("ai-translate");
+    const isAiAsk = window.location.hash.includes("ai-ask");
 
     if (isPinCollection) {
         return (
@@ -153,6 +168,28 @@ function App() {
             <main className="w-full h-full relative overflow-hidden bg-transparent">
                 <LazyBoundary>
                     <OCRResultWindow />
+                </LazyBoundary>
+                <GlobalHUD message={hud.message} type={hud.type} isVisible={hud.visible} />
+            </main>
+        );
+    }
+
+    if (isAiTranslate) {
+        return (
+            <main className="w-full h-full relative overflow-hidden bg-transparent">
+                <LazyBoundary>
+                    <TranslateOverlayWindow />
+                </LazyBoundary>
+                <GlobalHUD message={hud.message} type={hud.type} isVisible={hud.visible} />
+            </main>
+        );
+    }
+
+    if (isAiAsk) {
+        return (
+            <main className="w-full h-full relative overflow-hidden bg-transparent">
+                <LazyBoundary>
+                    <AiAskWindow />
                 </LazyBoundary>
                 <GlobalHUD message={hud.message} type={hud.type} isVisible={hud.visible} />
             </main>
