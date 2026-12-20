@@ -6,7 +6,7 @@
 ┌──────────────────────── Webview (React/TS) ────────────────────────┐
 │  主窗口: Navigator + (Dashboard | ActivityHub | SettingsPanel)      │
 │  独立窗口 (hash 路由): #pin-collection / #scrolling-preview /        │
-│                        #ocr-result                                  │
+│                        #ocr-result / #ai-translate / #ai-ask         │
 └───────────────┬─────────────────────────────────────────┬──────────┘
                 │ invoke()                          emit() │  (事件)
                 ▼                                          ▲
@@ -52,6 +52,8 @@ src-tauri/src/
     ├── hotkey/mod.rs           全局热键监听线程
     ├── workflow/mod.rs         execute_capture_workflow：热键→采集→显示
     ├── activity.rs             活动 feed 持久化 + get_activity
+    ├── ai/                     ★ 多模态原位贴字翻译与 AI 识图问答（OpenAI 兼容网关）
+    │   └── mod.rs types.rs parser.rs client.rs capture.rs windows.rs
     ├── ocr.rs                  OCR 命令与结果
     ├── stitch.rs               长截图拼接
     ├── pin.rs                  PIN 状态与窗口
@@ -123,7 +125,10 @@ src-tauri/src/
 `create_text_pin`, `get_all_pins`, `remove_pin`, `clear_all_pins`, `toggle_pin_always_on_top`, `is_pin_always_on_top`, `set_pin_window_size`, `set_pin_min_size`, `save_pin_as`
 
 ### OCR（双引擎：WinRT / PaddleOCR 组件）
-`execute_ocr`, `get_last_ocr_result`, `get_ocr_languages`（WinRT 已装语言包）, `set_ocr_language`, `set_ocr_engine`（winrt/paddle）, `set_paddle_language`, `get_paddle_status`（组件安装状态+可用语言）, `check_paddle_update`, `download_paddle_component`（应用内一键下载/安装/更新）
+`execute_ocr`, `get_last_ocr_result`, `save_ocr_text_to`, `get_ocr_languages`（WinRT 已装语言包）, `set_ocr_language`, `set_ocr_engine`（winrt/paddle）, `set_paddle_language`, `get_paddle_status`（组件安装状态+可用语言）, `check_paddle_update`, `download_paddle_component`（应用内一键下载/安装/更新）
+
+### AI 原位翻译 / 识图问答（OpenAI 兼容多模态网关，默认预填 OpenCode Go）
+`execute_translate`, `get_last_translate_session`, `execute_ai_ask`, `open_translate_in_ai_ask`, `get_last_ask_session`, `ai_ask_send`, `set_ai_config`, `test_ai_connection`, `open_ai_settings_window`
 
 ### 滚动 / 活动
 `start_scrolling`, `stop_scrolling`, `get_last_scrolled_image`, `save_scrolled_image_to`, `copy_image_to_clipboard`, `get_activity`
@@ -140,8 +145,11 @@ src-tauri/src/
 | `scrolling://progress` | 滚动拼接高度增长 | （预留） |
 | `pin-collection-updated` | PIN 集合变化 | `PinCollectionWindow` |
 | `paddle://progress` | 组件下载/安装进度（phase+字节数） | `GeneralTab` |
+| `ai://translate-data` | 截图原位翻译会话与识别译文块推送 | `TranslateOverlayWindow` |
+| `ai://ask-session` | AI 识图问答会话初始化 | `AiAskWindow` |
+| `nav://open-ai-settings` | 悬浮窗一键跳转主窗口「设置 → AI 服务」 | `App` |
 
-> 注：工具栏的 OCR / 滚动按钮由**后端直接调用**（`commands.rs` → `execute_ocr` / `start_scrolling`），
+> 注：工具栏的 OCR / 原位翻译 / 问 AI / 滚动按钮均由**后端直接调用**（`commands.rs` → `execute_ocr` / `execute_translate` / `execute_ai_ask` / `start_scrolling`），
 > 不走前端事件 —— 历史上 `overlay://trigger-*` 事件无监听者导致功能死链，已于 2026-06 修复。
 
 ## 核心数据流（一次截图）

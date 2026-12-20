@@ -1,6 +1,6 @@
 # NexSpot
 
-高性能 Windows 截图工具 —— 双引擎（GDI / Vello+WGC）、原生标注、OCR（Windows 内置 + PaddleOCR 组件）、PIN 贴图。
+高性能 Windows 截图工具 —— 双引擎（GDI / Vello+WGC）、原生标注、OCR（Windows 内置 + PaddleOCR 组件）、AI 原位贴字翻译与识图问答、PIN 贴图。
 
 - 下载：[GitHub Releases](https://github.com/yoyoset/nexspot/releases/latest)
 - 技术栈：Tauri v2 · Rust/Win32 · React 19 + TypeScript + Tailwind v4
@@ -13,6 +13,7 @@
 - **截图**：区域框选、全屏、窗口、固定窗口；GDI 与 Vello+WGC 两套引擎
 - **标注**：矩形、椭圆、直线、箭头、画笔、文字、序号、马赛克
 - **OCR**：Windows 内置识别（零依赖）+ PaddleOCR 组件（应用内一键下载安装）
+- **原位贴字翻译 & 问 AI**：截图工具栏一键把画面外文（如英文游戏词条、对话）按原位置贴上中文译文（类微信截图翻译，支持一键看原图对比）；或点「问 AI」附带自定义问题评估装备/解读画面（标准 OpenAI 兼容多模态接口，默认预填 OpenCode Go + `deepseek-v4.1-flash`，API Key 仅存本机）
 - **贴图（PIN）**：把截图钉在屏幕上
 - **工作流**：自定义截图动作 + 全局热键，状态栏分别显示引擎与热键是否就绪
 

@@ -42,8 +42,14 @@
 - **坐标链**：识别坐标（选区物理像素）→ ÷upscale（仅 WinRT 小图 2x）→ ÷DPI scale → 结果窗逻辑像素。
 - **文字层**：始终可见（深底白字块），字号按**中位高度归一**（检测框高度天然抖动 ±30%，
   逐词取高会大小字乱跳；>1.5× 中位的真标题保留大字）。
-- 滚动长截图已从"定时渲染旧背景"改为**自动滚动 + 真实屏幕选区逐帧捕获 + 拼接自动停止**；
-  预览窗支持尺寸显示、缩放、复制、另存。
+- **滚动长截图**已从"定时渲染旧背景"改为**自动滚动 + 真实屏幕选区逐帧捕获 + 拼接自动停止**（公开版暂隐藏工具栏入口，待不同控件滚轮兼容性复测）。
+
+### 2.5 AI 原位贴字翻译与识图问答（`service/ai/`，2026-12）
+- **触发**：工具栏新增「原位贴字翻译」（`ToolType::Translate`, remixicon `\u{F226}`）与「问 AI」（`ToolType::AiAsk`, remixicon `\u{F569}`），GDI/Vello 双引擎同步绘制图标，后端直接调用。
+- **零丢帧冻结底图提取**（`service/ai/capture.rs`）：直接从 `OverlayState` 已冻结的 `vello.background` / `gdi.hbitmap_bright` 裁剪选区像素，不隐藏覆盖层重截实时屏幕，彻底防止游戏装备悬浮词条（Tooltip）失焦消失。
+- **原位贴字翻译**（`TranslateOverlayWindow.tsx`）：混合「本地 OCR 行级精确几何框锚点 + 多模态模型视觉修正与语境翻译」（纯艺术字无本地 OCR 结果时自动回退模型 `0..1000` 归一化框），以百分比贴在冻结原图上；支持「看原图 / 看译文」切换、点击单条复制、复制全文及一键转入「问 AI」。
+- **AI 识图问答**（`AiAskWindow.tsx`）：带截图缩略预览、游戏装备/画面预设快捷指令与多轮追问（Markdown 渲染）。
+- **网关与配置**（`AiTab.tsx` / `AppConfig.ai`）：统一标准 OpenAI `/chat/completions` 多模态协议，默认预填 OpenCode Go（`https://opencode.ai/inference/go/openai/v1` + `deepseek-v4.1-flash`），支持连接实测与耗时反馈；API Key 仅原子落盘至用户本机 `%APPDATA%` 配置目录，不写日志、不入仓库。
 
 ### 3. 修复的硬 bug（根因记录，防回归）
 | Bug | 根因 | 防回归要点 |
@@ -58,6 +64,8 @@
 | Vello 色块选中环不可见 | kurbo `inset` 负值=缩小，环画进色块内被盖 | — |
 | 右下手柄带动上边界 | resize BottomRight 分支复制粘贴错改 `top` | — |
 | 强调色迁移不生效 | 迁移写在 `ConfigManager::load()`，但启动走 `ConfigState::new()` | 启动路径才是迁移挂载点 |
+| GDI 导出 PNG / 贴图背景 alpha=0 | `bitmap.rs` 中 `GetDIBits` (`BI_RGB`) 第四字节恒为 0，旧 `save_bitmap_to_file`/`bitmap_to_bytes`/`bitmap_to_rgba_image` 仅交换 R/B 未置 alpha=255 | 统一经 `bgra_to_opaque_rgba` 强制 `alpha=255` |
+| 配置写盘非原子且静默吞错 | `config/io.rs` 直接覆盖写 `config.json` 且 `manager.rs` 丢弃错误 | 改为 `.json.tmp` 写完再 `rename` 原子替换，失败打 `log::error!` |
 
 ### 4. 基础设施
 - **全局 panic 钩子**：崩溃位置写 `%TEMP%\nexspot_panic.log`（非展开 panic 也能拿到 文件:行），多次直接定位根因，长期保留。

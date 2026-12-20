@@ -19,7 +19,11 @@ NexSpot 是 Windows 截图工具，技术栈是 Tauri v2 + Rust/Win32 + React 19
 功能有：截图（GDI 和 Vello/WGC 两套引擎）、标注、OCR（WinRT 和 PaddleOCR-json 双引擎）、贴图（PIN）、滚动长截图。
 最初由另一个 AI 工具 antigravity 写成，2026-06 做过全面核查（`docs/08-AUDIT.md`），之后完成了 Studio UI 重设计和 OCR 子系统重建，当前版本 **v0.3.0**。
 
-**分支状态（2026-11-20 更新）：**
+**分支状态（2026-12-20 更新）：**
+- `feat/ai-vision-translate`（基于 `main` 开出）：
+  - 新增 `service/ai/` 模块（`types`/`parser`/`client`/`capture`/`windows`/`mod`），落地截图工具栏「原位贴字翻译（类微信）」与「问 AI（多模态识图问答）」及设置页「AI 服务」Tab（默认预填 OpenCode Go `https://opencode.ai/inference/go/openai/v1` + `deepseek-v4.1-flash`，兼容任意 OpenAI 多模态接口）。
+  - 修复工程审查发现的底层缺陷：`win32/bitmap.rs` GDI 32 位位图转 RGBA 强制 `alpha=255`、`config/io.rs` 原子写盘与旧配置兼容、前后端 `AppConfig` 类型对齐、`ActivityHub` 非文件型记录点击误调 `openFolder`。
+  - 新窗口 `ai-translate`、`ai-ask` 已加入 `capabilities/default.json` 白名单；`zh.json` / `en.json` 421 个 key 完全对齐。
 - `main` = `origin/main`，已合入原来的 `codex/v0.3.0-rc1-recovery`（`d750696` 合并提交），也就带上了 07-10 那 3 个提交：
   - `18bb20b`：稳定 OCR 和滚动截图
   - `4e20ceb`：发布和 QA 门禁脚本（`scripts/*.mjs`、`npm run release:*`、`qa:*`）
