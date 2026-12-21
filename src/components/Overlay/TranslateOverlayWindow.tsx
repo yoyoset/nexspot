@@ -98,27 +98,15 @@ const TranslateOverlayWindow: React.FC = () => {
     const hasBlocks = !!session && session.status === "ok" && session.blocks.length > 0;
 
     return (
-        <div className="w-full h-full relative overflow-hidden rounded-lg border border-accent/45 shadow-2xl bg-bg-0 select-none group">
-            {/* 底层：按截图瞬间冻结的原始画面 1:1 铺底，杜绝游戏悬浮窗消失 */}
-            {session?.imageDataUrl && (
-                <img
-                    src={session.imageDataUrl}
-                    alt=""
-                    draggable={false}
-                    className="w-full h-full object-fill pointer-events-none"
-                />
-            )}
-
-            {/* 顶部悬浮控制条（悬停或加载/异常态常驻显示，可拖拽移动窗口） */}
+        <div className="w-full h-full relative overflow-hidden rounded-lg border border-accent/45 shadow-2xl bg-bg-0 select-none flex flex-col">
+            {/* 独立顶栏（可拖拽移动窗口，绝不遮挡下方原图与第一行译文） */}
             <div
                 onMouseDown={startDrag}
-                className={`absolute top-1.5 left-1.5 right-1.5 z-50 flex items-center justify-between gap-1.5 transition-opacity ${
-                    session?.status === "ok" ? "opacity-0 group-hover:opacity-100" : "opacity-100"
-                }`}
+                className="h-9 px-2 border-b border-line bg-bg-1/95 flex items-center justify-between gap-1.5 shrink-0 cursor-move"
             >
-                <div className="float-win px-2 py-1 rounded-btn inline-flex items-center gap-1.5 cursor-move">
-                    <GripHorizontal className="w-3.5 h-3.5 text-muted" />
-                    <span className="text-[11px] font-semibold text-ink">
+                <div className="inline-flex items-center gap-1.5 min-w-0">
+                    <GripHorizontal className="w-3.5 h-3.5 text-muted shrink-0" />
+                    <span className="text-[11px] font-semibold text-ink truncate">
                         {session?.status === "loading"
                             ? t("ai_translate.translating")
                             : t("ai_translate.title")}
@@ -127,7 +115,7 @@ const TranslateOverlayWindow: React.FC = () => {
 
                 <div
                     onMouseDown={(e) => e.stopPropagation()}
-                    className="flex items-center gap-1"
+                    className="flex items-center gap-1 shrink-0"
                 >
                     {hasBlocks && (
                         <>
@@ -135,7 +123,7 @@ const TranslateOverlayWindow: React.FC = () => {
                                 type="button"
                                 onClick={() => setShowOriginal((v) => !v)}
                                 title={t("ai_translate.toggle_original")}
-                                className="float-win px-2 py-1 rounded-btn text-[11px] font-semibold text-ink hover:text-accent transition-colors inline-flex items-center gap-1"
+                                className="px-2 py-1 rounded-btn bg-bg-2 border border-line text-[11px] font-semibold text-ink hover:text-accent transition-colors inline-flex items-center gap-1"
                             >
                                 {showOriginal ? <EyeOff size={12} /> : <Eye size={12} />}
                                 {showOriginal ? t("ai_translate.show_translated") : t("ai_translate.peek_original")}
@@ -143,7 +131,7 @@ const TranslateOverlayWindow: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={askAiAboutThis}
-                                className="float-win px-2 py-1 rounded-btn text-[11px] font-semibold text-ink hover:text-accent transition-colors inline-flex items-center gap-1"
+                                className="px-2 py-1 rounded-btn bg-bg-2 border border-line text-[11px] font-semibold text-ink hover:text-accent transition-colors inline-flex items-center gap-1"
                             >
                                 <Sparkles size={12} />
                                 {t("ai_translate.ask_ai")}
@@ -151,7 +139,7 @@ const TranslateOverlayWindow: React.FC = () => {
                             <button
                                 type="button"
                                 onClick={() => session && copyText(session.fullTranslated)}
-                                className="float-win px-2 py-1 rounded-btn text-[11px] font-semibold text-ink hover:text-accent transition-colors inline-flex items-center gap-1"
+                                className="px-2 py-1 rounded-btn bg-bg-2 border border-line text-[11px] font-semibold text-ink hover:text-accent transition-colors inline-flex items-center gap-1"
                             >
                                 <Copy size={12} />
                                 {t("ai_translate.copy_all")}
@@ -161,12 +149,23 @@ const TranslateOverlayWindow: React.FC = () => {
                     <button
                         type="button"
                         onClick={close}
-                        className="float-win w-6 h-6 rounded-btn flex items-center justify-center text-muted hover:text-ink transition-colors"
+                        className="w-6 h-6 rounded-btn bg-bg-2 border border-line flex items-center justify-center text-muted hover:text-ink transition-colors"
                     >
                         <X size={13} />
                     </button>
                 </div>
             </div>
+
+            {/* 下方正文区：原图 + 原位贴字译文覆盖层 */}
+            <div className="flex-1 relative overflow-hidden">
+                {session?.imageDataUrl && (
+                    <img
+                        src={session.imageDataUrl}
+                        alt=""
+                        draggable={false}
+                        className="w-full h-full object-fill pointer-events-none"
+                    />
+                )}
 
             {/* 原位贴字译文覆盖层（微信截图翻译同款交互：点击单行复制、悬停查看英文原文） */}
             {hasBlocks && !showOriginal && (
@@ -245,6 +244,7 @@ const TranslateOverlayWindow: React.FC = () => {
                     </div>
                 </div>
             )}
+            </div>
         </div>
     );
 };

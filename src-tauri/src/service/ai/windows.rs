@@ -19,15 +19,17 @@ pub fn open_translate_window(
         let _ = existing.close();
     }
     let url = WebviewUrl::App("index.html#ai-translate".into());
+    // 为独立顶栏(36px)预留独立空间，保证原图与译文区域不被顶部按钮遮挡
+    let header_h = 36.0;
     let win = WebviewWindowBuilder::new(app, label, url)
         .title("NexSpot Translate")
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
         .resizable(true)
-        .min_inner_size(220.0, 96.0)
-        .inner_size(logical_w.max(220.0), logical_h.max(96.0))
-        .position(logical_x, logical_y)
+        .min_inner_size(260.0, 132.0)
+        .inner_size(logical_w.max(260.0), (logical_h + header_h).max(132.0))
+        .position(logical_x, (logical_y - header_h).max(0.0))
         .build()
         .ok();
     if let Some(w) = &win {

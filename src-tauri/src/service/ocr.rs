@@ -479,13 +479,16 @@ fn open_ocr_result_window(
         let _ = w.close();
     }
     let preview_url = tauri::WebviewUrl::App("index.html#ocr-result".into());
+    // 为独立顶栏(40px)与底栏(28px)预留独立空间，保证中间文字区不被工具栏气泡遮挡
+    let header_h = 40.0;
+    let footer_h = 28.0;
     tauri::WebviewWindowBuilder::new(app, window_label, preview_url)
         .title("OCR Result")
         .transparent(true)
         .decorations(false)
         .always_on_top(true)
-        .inner_size(logical_w.max(360.0), logical_h.max(220.0))
-        .position(logical_x, logical_y)
+        .inner_size(logical_w.max(380.0), (logical_h + header_h + footer_h).max(220.0))
+        .position(logical_x, (logical_y - header_h).max(0.0))
         .build()
         .ok()
 }
