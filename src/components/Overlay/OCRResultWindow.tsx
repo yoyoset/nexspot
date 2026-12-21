@@ -43,6 +43,88 @@ interface OcrResultData {
     };
 }
 
+interface OcrSegment {
+    text: string;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}
+
+const isCjkOrWide = (ch: string) =>
+    /[\u3000-\u303f\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff00-\uffef]/.test(ch);
+
+function joinOcrTokens(left: string, right: string, gapPx: number, refHeight: number): string {
+    if (!left) return right;
+    if (!right) return left;
+    const lastChar = left[left.length - 1];
+    const firstChar = right[0];
+    if (isCjkOrWide(lastChar) && isCjkOrWide(firstChar) && gapPx < refHeight * 0.45) {
+        return `${left}${right}`;
+    }
+    return `${left} ${right}`;
+}
+
+function buildLineSegments(lines: OcrLine[]): OcrSegment[] {
+    const segments: OcrSegment[] = [];
+
+    for (const line of lines) {
+        if (!line.words.length) {
+            continue;
+        }
+        const sorted = [...line.words].sort((a, b) => a.x - b.x);
+        let cur: OcrSegment = {
+            text: sorted[0].text,
+            x: sorted[0].x,
+            y: sorted[0].y,
+            width: sorted[0].width,
+            height: sorted[0].height,
+        };
+        let wordsInSeg = 1;
+
+        for (let i = 1; i < sorted.length; i++) {
+            const w = sorted[i];
+            const curRight = cur.x + cur.width;
+            const gap = w.x - curRight;
+            const refH = Math.max(cur.height, w.height, 12);
+
+            // 同一行内间距小于 1.5 倍行高的词合并为连续句段，避免中文单字边框重叠；
+            // 大于 1.5 倍行高则保留分栏（如表格多列/左右对齐文本）。
+            if (gap <= refH * 1.5) {
+                const nextTop = Math.min(cur.y, w.y);
+                const nextBottom = Math.max(cur.y + cur.height, w.y + w.height);
+                const nextRight = Math.max(curRight, w.x + w.width);
+                cur = {
+                    text: joinOcrTokens(cur.text, w.text, gap, refH),
+                    x: Math.min(cur.x, w.x),
+                    y: nextTop,
+                    width: nextRight - Math.min(cur.x, w.x),
+                    height: nextBottom - nextTop,
+                };
+                wordsInSeg += 1;
+            } else {
+                segments.push(cur);
+                cur = {
+                    text: w.text,
+                    x: w.x,
+                    y: w.y,
+                    width: w.width,
+                    height: w.height,
+                };
+                wordsInSeg = 1;
+            }
+        }
+
+        // 若整行合并为一段且原文非空，直接复用行文本以保留原生标点与空格
+        if (wordsInSeg === sorted.length && line.text.trim()) {
+            cur.text = line.text.trim();
+        }
+        segments.push(cur);
+    }
+
+    return segments;
+}
+
 const OCRResultWindow: React.FC = () => {
     const { t } = useTranslation();
     const { showHUD } = useAppStore();
@@ -150,8 +232,8 @@ const OCRResultWindow: React.FC = () => {
                 </div>
             </div>
 
-            {/* Selectable Words Area (Absolute Positioned) */}
-            <div className="flex-1 relative overflow-hidden">
+            {/* Selectable Words Area (Absolute Positioned, Line-Grouped) */}
+            <div className="flex-1 relative overflow-auto custom-scrollbar">
                 <AnimatePresence>
                     {data ? (
                         hasText && data.lines.length > 0 ? (
@@ -161,28 +243,30 @@ const OCRResultWindow: React.FC = () => {
                                 className="w-full h-full relative"
                             >
                                 {(() => {
-                                    const words = data.lines.flatMap(line => line.words);
-                                    // 检测框高度天然抖动（±30%），逐词取高会大字小字乱跳。
-                                    // 取中位高为正文基准统一字号；仅明显高于基准的(真标题)保留大字。
-                                    const hs = words.map(w => w.height).sort((a, b) => a - b);
-                                    const med = hs.length ? hs[Math.floor(hs.length / 2)] : 14;
-                                    const fontFor = (h: number) => (h > med * 1.5 ? h * 0.68 : Math.min(h, med) * 0.68);
-                                    return words.map((word, idx) => (
+                                    const segments = buildLineSegments(data.lines);
+                                    const hs = segments.map(s => s.height).sort((a, b) => a - b);
+                                    const med = hs.length ? hs[Math.floor(hs.length / 2)] : 16;
+                                    const fontFor = (h: number) => {
+                                        const raw = h > med * 1.45 ? h * 0.72 : Math.min(h, med) * 0.76;
+                                        return Math.max(12, Math.min(Math.round(raw), 28));
+                                    };
+                                    return segments.map((seg, idx) => (
                                         <span
                                             key={idx}
+                                            onClick={() => navigator.clipboard.writeText(seg.text).then(() => showHUD(t('hud.copied'), 'copy')).catch(() => {})}
                                             style={{
                                                 position: 'absolute',
-                                                left: `${word.x}px`,
-                                                top: `${word.y}px`,
-                                                minWidth: `${word.width}px`,
-                                                height: `${word.height}px`,
-                                                fontSize: `${fontFor(word.height)}px`,
-                                                lineHeight: `${word.height}px`,
+                                                left: `${seg.x}px`,
+                                                top: `${seg.y}px`,
+                                                minWidth: `${seg.width}px`,
+                                                minHeight: `${seg.height}px`,
+                                                fontSize: `${fontFor(seg.height)}px`,
+                                                lineHeight: 1.3,
                                             }}
-                                            className="inline-flex items-center px-1 bg-[rgba(12,13,16,0.88)] text-ink border border-line hover:bg-accent/30 hover:border-accent/60 rounded-[3px] cursor-text transition-colors leading-none whitespace-nowrap"
-                                            title={word.text}
+                                            className="inline-flex items-center px-1.5 py-0.5 bg-[rgba(12,13,16,0.92)] text-ink border border-white/10 hover:bg-accent/25 hover:border-accent/60 rounded-[4px] cursor-text transition-colors whitespace-pre"
+                                            title={seg.text}
                                         >
-                                            {word.text}
+                                            {seg.text}
                                         </span>
                                     ));
                                 })()}
@@ -228,7 +312,7 @@ const OCRResultWindow: React.FC = () => {
             </div>
             
             {data && (
-                <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 opacity-80 group-hover:opacity-100 transition-opacity pointer-events-none">
+                <div className="absolute bottom-2 left-2 right-2 flex items-center justify-between gap-2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
                     <div className="float-win px-2 py-1 rounded-btn flex items-center gap-1.5 min-w-0">
                         <Info size={12} className="text-muted shrink-0" />
                         <span className="mono text-[9.5px] text-muted truncate">

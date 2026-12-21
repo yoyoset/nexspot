@@ -1,10 +1,29 @@
 use super::types::{AiTestResult, VisionChatTurn};
 use crate::service::config::types::AiConfig;
 use serde_json::{json, Value};
+use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 
 const DEFAULT_BASE_URL: &str = "https://opencode.ai/inference/go/openai/v1";
 const DEFAULT_MODEL: &str = "deepseek-v4.1-flash";
+
+fn opencode_session_id() -> &'static str {
+    static SESSION_ID: OnceLock<String> = OnceLock::new();
+    SESSION_ID.get_or_init(|| format!("nexspot-{}", uuid::Uuid::new_v4()))
+}
+
+fn build_post_request(
+    client: &reqwest::Client,
+    endpoint: &str,
+    api_key: &str,
+) -> reqwest::RequestBuilder {
+    let req = client.post(endpoint).bearer_auth(api_key);
+    if endpoint.contains("opencode.ai") {
+        req.header("x-opencode-session", opencode_session_id())
+    } else {
+        req
+    }
+}
 
 /// 归一化用户填写的 Base URL 至标准 OpenAI `/chat/completions` 完整路径。
 /// 兼容 OpenCode Go 的 `/inference/go/openai/v1`、简写 `/inference/go` 及通用 `/v1` 服务。
@@ -91,9 +110,7 @@ pub async fn chat_with_image(
 
     log::info!("[AI] POST {} (model={})", endpoint, model);
     let client = build_http_client(60)?;
-    let resp = client
-        .post(&endpoint)
-        .bearer_auth(api_key)
+    let resp = build_post_request(&client, &endpoint, api_key)
         .json(&body)
         .send()
         .await
@@ -144,9 +161,7 @@ pub async fn test_connection(cfg: &AiConfig) -> AiTestResult {
         "max_tokens": 16
     });
 
-    match client
-        .post(&endpoint)
-        .bearer_auth(api_key)
+    match build_post_request(&client, &endpoint, api_key)
         .json(&body)
         .send()
         .await
